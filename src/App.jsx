@@ -380,7 +380,7 @@ export default function App() {
           <div className="header-brand">
             <div className="header-emblem">🏆</div>
             <div className="header-title">
-              <span className="main">FIFA World Cup</span>
+              <span className="main">World Cup</span>
               <span className="sub">USA · Canada · Mexico 2026</span>
             </div>
           </div>
@@ -449,7 +449,7 @@ export default function App() {
         <div className="rainbow-stripe footer-rainbow" />
         <div className="footer-inner">
           <p>
-            Fixture <span>FIFA World Cup 2026</span> · USA · Canada · Mexico ·
+            Fixture <span>World Cup 2026</span> · USA · Canada · Mexico ·
             Horarios en <span>hora Argentina (UTC-3)</span>
           </p>
         </div>
