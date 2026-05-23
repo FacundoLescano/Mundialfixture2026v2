@@ -1,58 +1,43 @@
-@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600;700;800;900&display=swap');
 
 :root {
-  --wc-red: #C8102E;
-  --wc-red-dark: #9E0B23;
-  --wc-gold: #F2A900;
-  --wc-gold-light: #FFD166;
-  --wc-navy: #0D1B2A;
-  --wc-navy-light: #1A2E42;
-  --wc-white: #FFFFFF;
-  --wc-gray: #8A9BB0;
-  --wc-gray-light: #E8ECF0;
-  --wc-bg: #080F18;
-  --wc-card: #0F1C2A;
-  --wc-card-hover: #162535;
-  --wc-border: #1A3050;
-  color-scheme: dark;
+  /* FIFA World Cup 2026 official palette */
+  --wc-green:   #2DC84D;
+  --wc-teal:    #00B8CC;
+  --wc-blue:    #0052B4;
+  --wc-purple:  #7B2FBE;
+  --wc-red:     #E8001E;
+  --wc-orange:  #FF5F15;
+  --wc-yellow:  #FFD400;
+
+  --wc-white:   #FFFFFF;
+  --wc-off:     #F4F5F7;
+  --wc-light:   #EAECEF;
+  --wc-mid:     #9CA3AF;
+  --wc-dark:    #1A1A2E;
+  --wc-ink:     #111827;
+
+  color-scheme: light;
 }
 
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
-
-html {
-  scroll-behavior: smooth;
-}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
 
 body {
   font-family: 'Inter', system-ui, sans-serif;
-  background-color: var(--wc-bg);
-  color: var(--wc-white);
+  background: var(--wc-off);
+  color: var(--wc-ink);
   min-height: 100vh;
-  line-height: 1.5;
   -webkit-font-smoothing: antialiased;
 }
 
-#root {
-  min-height: 100vh;
-}
+#root { min-height: 100vh; }
 
 h1, h2, h3 {
   font-family: 'Bebas Neue', sans-serif;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.04em;
 }
 
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-::-webkit-scrollbar-track {
-  background: var(--wc-navy);
-}
-::-webkit-scrollbar-thumb {
-  background: var(--wc-red);
-  border-radius: 3px;
-}
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--wc-light); }
+::-webkit-scrollbar-thumb { background: var(--wc-blue); border-radius: 3px; }
