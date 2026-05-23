@@ -555,6 +555,102 @@
   box-shadow: 0 3px 8px rgba(26,26,46,0.25);
 }
 
+/* ─── Sort button ─── */
+.filters-separator {
+  width: 1px;
+  height: 24px;
+  background: var(--wc-light);
+  margin: 0 4px;
+  flex-shrink: 0;
+}
+
+.sort-btn {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  background: var(--wc-white);
+  border: 1.5px solid var(--wc-light);
+  color: var(--wc-mid);
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.18s;
+  font-family: 'Inter', sans-serif;
+  letter-spacing: 0.3px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+}
+
+.sort-btn:hover {
+  border-color: var(--wc-blue);
+  color: var(--wc-blue);
+  background: #E0EEFF;
+}
+
+.sort-btn--active {
+  background: var(--wc-blue);
+  border-color: var(--wc-blue);
+  color: var(--wc-white);
+  box-shadow: 0 3px 8px rgba(0,82,180,0.28);
+}
+
+.sort-btn--active:hover {
+  background: #0045A0;
+  border-color: #0045A0;
+  color: var(--wc-white);
+}
+
+.sort-btn-arrows {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+/* ─── Date-sorted view ─── */
+.date-sorted-view { display: flex; flex-direction: column; gap: 36px; }
+
+.date-group {}
+
+.date-group-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 16px;
+}
+
+.date-group-pill {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  background: var(--wc-dark);
+  color: var(--wc-white);
+  border-radius: 10px;
+  padding: 8px 16px;
+}
+
+.date-group-day {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 18px;
+  letter-spacing: 1px;
+  color: var(--wc-yellow);
+  line-height: 1;
+}
+
+.date-group-full {
+  font-size: 12px;
+  font-weight: 600;
+  color: rgba(255,255,255,0.7);
+  letter-spacing: 0.3px;
+}
+
+.date-group-count {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--wc-mid);
+  letter-spacing: 0.3px;
+}
+
 /* ─── Footer ─── */
 .footer {
   background: var(--wc-dark);

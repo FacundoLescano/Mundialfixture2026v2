@@ -224,8 +224,70 @@ function PhaseSection({ phase, matches }) {
   )
 }
 
+function DateSortedView({ activePhase }) {
+  const filtered = useMemo(() => {
+    const base = activePhase === 'all'
+      ? matchesData
+      : matchesData.filter(m => m.fase === activePhase)
+    return [...base].sort((a, b) => {
+      if (a.fecha !== b.fecha) return a.fecha.localeCompare(b.fecha)
+      return a.n - b.n
+    })
+  }, [activePhase])
+
+  const byDate = useMemo(() => {
+    return filtered.reduce((acc, m) => {
+      if (!acc[m.fecha]) acc[m.fecha] = []
+      acc[m.fecha].push(m)
+      return acc
+    }, {})
+  }, [filtered])
+
+  const dates = Object.keys(byDate)
+
+  if (dates.length === 0) {
+    return (
+      <div className="no-matches-today">
+        <div className="emoji">🔍</div>
+        <h3>Sin Partidos</h3>
+        <p>No hay partidos para la fase seleccionada.</p>
+      </div>
+    )
+  }
+
+  return (
+    <div className="date-sorted-view">
+      {dates.map(date => {
+        const matches = byDate[date]
+        const d = new Date(date + 'T12:00:00')
+        const dayLabel = d.toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' })
+        const yearLabel = d.getFullYear()
+        return (
+          <div key={date} className="date-group">
+            <div className="date-group-header">
+              <div className="date-group-pill">
+                <span className="date-group-day">{matches[0].dia}</span>
+                <span className="date-group-full">
+                  {d.toLocaleDateString('es-AR', { day: 'numeric', month: 'long' })} · {yearLabel}
+                </span>
+              </div>
+              <span className="date-group-count">{matches.length} {matches.length === 1 ? 'partido' : 'partidos'}</span>
+            </div>
+            <div className="matches-grid">
+              {matches.map(m => (
+                <MatchCard key={m.n} match={m} />
+              ))}
+            </div>
+          </div>
+        )
+      })}
+    </div>
+  )
+}
+
 function AllMatchesSection() {
   const [activePhase, setActivePhase] = useState('all')
+  const [sortByDate, setSortByDate] = useState(false)
 
   const phases = useMemo(() => {
     const present = new Set(matchesData.map(m => m.fase))
@@ -233,6 +295,7 @@ function AllMatchesSection() {
   }, [])
 
   const byPhase = useMemo(() => {
+    if (sortByDate) return {}
     return phases.reduce((acc, phase) => {
       const phaseMatches =
         activePhase === 'all' || activePhase === phase
@@ -241,7 +304,7 @@ function AllMatchesSection() {
       if (phaseMatches.length) acc[phase] = phaseMatches
       return acc
     }, {})
-  }, [activePhase, phases])
+  }, [activePhase, phases, sortByDate])
 
   return (
     <section>
@@ -270,11 +333,30 @@ function AllMatchesSection() {
             {PHASE_META[phase]?.label ?? phase}
           </button>
         ))}
+
+        <div className="filters-separator" />
+
+        <button
+          className={`sort-btn${sortByDate ? ' sort-btn--active' : ''}`}
+          onClick={() => setSortByDate(v => !v)}
+          title={sortByDate ? 'Ver por fase' : 'Ordenar por fecha'}
+        >
+          <span className="sort-btn-arrows">
+            <svg width="11" height="16" viewBox="0 0 11 16" fill="none" aria-hidden="true">
+              <path d="M5.5 1L1 6h9L5.5 1Z" fill={sortByDate ? 'currentColor' : 'currentColor'} opacity={sortByDate ? '1' : '0.4'} />
+              <path d="M5.5 15L10 10H1l4.5 5Z" fill="currentColor" opacity={sortByDate ? '0.4' : '1'} />
+            </svg>
+          </span>
+          <span>{sortByDate ? 'Por Fecha' : 'Por Fase'}</span>
+        </button>
       </div>
 
-      {Object.entries(byPhase).map(([phase, matches]) => (
-        <PhaseSection key={phase} phase={phase} matches={matches} />
-      ))}
+      {sortByDate
+        ? <DateSortedView activePhase={activePhase} />
+        : Object.entries(byPhase).map(([phase, matches]) => (
+            <PhaseSection key={phase} phase={phase} matches={matches} />
+          ))
+      }
     </section>
   )
 }
