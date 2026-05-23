@@ -403,7 +403,6 @@ export default function App() {
 
       {/* Hero */}
       <div className="hero">
-        <HeroRings />
         <div className="hero-content">
           <div className="hero-badge">
             <span>🌎</span>
