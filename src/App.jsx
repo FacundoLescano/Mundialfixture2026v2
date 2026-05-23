@@ -1,0 +1,339 @@
+import { useState, useMemo } from 'react'
+import matchesData from './matches.json'
+import './App.css'
+
+const TODAY = new Date().toISOString().split('T')[0]
+
+const PHASE_ORDER = [
+  'Fase de grupos',
+  '16avos de final',
+  'Octavos de final',
+  'Cuartos de final',
+  'Semifinal',
+  'Tercer puesto',
+  'Final',
+]
+
+const PHASE_META = {
+  'Fase de grupos':    { icon: '⚽', label: 'Fase de Grupos' },
+  '16avos de final':  { icon: '🔵', label: '16avos de Final' },
+  'Octavos de final': { icon: '🟣', label: 'Octavos de Final' },
+  'Cuartos de final': { icon: '🟠', label: 'Cuartos de Final' },
+  'Semifinal':        { icon: '🔴', label: 'Semifinal' },
+  'Tercer puesto':    { icon: '🥉', label: 'Tercer Puesto' },
+  'Final':            { icon: '🏆', label: 'Final' },
+}
+
+const COUNTRY_FLAGS = {
+  'México': '🇲🇽', 'Sudáfrica': '🇿🇦', 'Corea del Sur': '🇰🇷', 'República Checa': '🇨🇿',
+  'Canadá': '🇨🇦', 'Bosnia y Herzegovina': '🇧🇦', 'Estados Unidos': '🇺🇸', 'Paraguay': '🇵🇾',
+  'Brasil': '🇧🇷', 'Egipto': '🇪🇬', 'Argentina': '🇦🇷', 'Ghana': '🇬🇭',
+  'Alemania': '🇩🇪', 'Arabia Saudita': '🇸🇦', 'Bélgica': '🇧🇪', 'Venezuela': '🇻🇪',
+  'España': '🇪🇸', 'Camerún': '🇨🇲', 'Francia': '🇫🇷', 'Nigeria': '🇳🇬',
+  'Portugal': '🇵🇹', 'Rumania': '🇷🇴', 'Uruguay': '🇺🇾', 'Ecuador': '🇪🇨',
+  'Marruecos': '🇲🇦', 'Senegal': '🇸🇳', 'Países Bajos': '🇳🇱', 'Hungría': '🇭🇺',
+  'Inglaterra': '🏴󠁧󠁢󠁥󠁮󠁧󠁿', 'Perú': '🇵🇪', 'Italia': '🇮🇹', 'Serbia': '🇷🇸',
+  'Croacia': '🇭🇷', 'Colombia': '🇨🇴', 'Japón': '🇯🇵', 'Australia': '🇦🇺',
+  'Turquía': '🇹🇷', 'Ucrania': '🇺🇦', 'Suiza': '🇨🇭', 'Escocia': '🏴󠁧󠁢󠁳󠁣󠁴󠁿',
+  'Irán': '🇮🇷', 'Congo': '🇨🇩', 'Austria': '🇦🇹', 'Grecia': '🇬🇷',
+  'Polonia': '🇵🇱', 'Argelia': '🇩🇿', 'Dinamarca': '🇩🇰', 'Costa Rica': '🇨🇷',
+  'Suecia': '🇸🇪', 'Kenia': '🇰🇪', 'Qatar': '🇶🇦', 'Costa de Marfil': '🇨🇮',
+  'Nueva Zelanda': '🇳🇿', 'Tanzania': '🇹🇿', 'Eslovenia': '🇸🇮', 'Cuba': '🇨🇺',
+  'Chile': '🇨🇱', 'Uzbekistán': '🇺🇿', 'Albania': '🇦🇱',
+}
+
+function getFlag(name) {
+  if (!name) return '🏳️'
+  if (COUNTRY_FLAGS[name]) return COUNTRY_FLAGS[name]
+  if (name.startsWith('Ganador') || name.startsWith('Perdedor')) return '🔮'
+  return '🏳️'
+}
+
+function isPlaceholder(name) {
+  return !name || name.startsWith('Ganador') || name.startsWith('Perdedor')
+}
+
+function MatchCard({ match, isToday = false }) {
+  const isGroup = match.fase === 'Fase de grupos'
+  const badge = isGroup ? match.grupo : (PHASE_META[match.fase]?.label ?? match.fase)
+
+  return (
+    <div className={`match-card${isToday ? ' today-card' : ''}`}>
+      <div className="match-card-top">
+        <span className="match-num">Partido #{match.n}</span>
+        <span className={`match-group-badge ${isGroup ? 'group' : 'knockout'}`}>
+          {isGroup ? `Grupo ${badge}` : badge}
+        </span>
+      </div>
+
+      <div className="match-teams">
+        <div className="team">
+          <span className="team-flag">{getFlag(match.sel1)}</span>
+          <span className={`team-name${isPlaceholder(match.sel1) ? ' placeholder' : ''}`}>
+            {match.sel1}
+          </span>
+        </div>
+
+        <div className="vs-separator">
+          <span className="vs-text">VS</span>
+          <span className="match-time-badge">{match.horario}</span>
+        </div>
+
+        <div className="team">
+          <span className="team-flag">{getFlag(match.sel2)}</span>
+          <span className={`team-name${isPlaceholder(match.sel2) ? ' placeholder' : ''}`}>
+            {match.sel2}
+          </span>
+        </div>
+      </div>
+
+      <div className="match-card-footer">
+        <div className="match-info-row">
+          <span className="info-icon">📅</span>
+          <span>
+            {match.dia},{' '}
+            {new Date(match.fecha + 'T12:00:00').toLocaleDateString('es-AR', {
+              day: 'numeric',
+              month: 'long',
+              year: 'numeric',
+            })}
+          </span>
+        </div>
+        <div className="match-info-row">
+          <span className="info-icon">🏟️</span>
+          <span>{match.estadio}</span>
+        </div>
+        <div className="match-info-row">
+          <span className="info-icon">📍</span>
+          <span>{match.ciudad}</span>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function TodaySection() {
+  const todayMatches = useMemo(() => matchesData.filter(m => m.fecha === TODAY), [])
+
+  const formattedDate = new Date(TODAY + 'T12:00:00').toLocaleDateString('es-AR', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  })
+
+  return (
+    <section className="today-section">
+      <div className="section-header">
+        <div className="section-icon today">📅</div>
+        <div className="section-title-block">
+          <h2>Partidos de Hoy</h2>
+          <p>{formattedDate.charAt(0).toUpperCase() + formattedDate.slice(1)}</p>
+        </div>
+      </div>
+
+      {todayMatches.length === 0 ? (
+        <div className="no-matches-today">
+          <div className="emoji">🗓️</div>
+          <h3>Sin Partidos Hoy</h3>
+          <p>No hay partidos programados para el día de hoy. ¡Volvé pronto!</p>
+        </div>
+      ) : (
+        <div className="today-grid">
+          {todayMatches.map(m => (
+            <MatchCard key={m.n} match={m} isToday />
+          ))}
+        </div>
+      )}
+    </section>
+  )
+}
+
+function PhaseSection({ phase, matches }) {
+  const { icon, label } = PHASE_META[phase] ?? { icon: '⚽', label: phase }
+  const isGroup = phase === 'Fase de grupos'
+
+  const byGroup = useMemo(() => {
+    if (!isGroup) return null
+    return matches.reduce((acc, m) => {
+      const g = m.grupo ?? '-'
+      if (!acc[g]) acc[g] = []
+      acc[g].push(m)
+      return acc
+    }, {})
+  }, [matches, isGroup])
+
+  const groups = byGroup ? Object.keys(byGroup).sort() : null
+
+  return (
+    <div className="phase-section">
+      <div className="phase-header">
+        <span className="phase-icon">{icon}</span>
+        <h3 className="phase-title">{label}</h3>
+        <span className="phase-count">{matches.length} partidos</span>
+      </div>
+
+      {isGroup && byGroup ? (
+        groups.map(g => (
+          <div key={g} className="group-section">
+            <div className="group-label">Grupo {g}</div>
+            <div className="matches-grid">
+              {byGroup[g].map(m => (
+                <MatchCard key={m.n} match={m} />
+              ))}
+            </div>
+          </div>
+        ))
+      ) : (
+        <div className="matches-grid">
+          {matches.map(m => (
+            <MatchCard key={m.n} match={m} />
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
+
+function AllMatchesSection() {
+  const [activePhase, setActivePhase] = useState('all')
+
+  const phases = useMemo(() => {
+    const present = new Set(matchesData.map(m => m.fase))
+    return PHASE_ORDER.filter(p => present.has(p))
+  }, [])
+
+  const byPhase = useMemo(() => {
+    return phases.reduce((acc, phase) => {
+      const phaseMatches =
+        activePhase === 'all' || activePhase === phase
+          ? matchesData.filter(m => m.fase === phase)
+          : []
+      if (phaseMatches.length) acc[phase] = phaseMatches
+      return acc
+    }, {})
+  }, [activePhase, phases])
+
+  return (
+    <section>
+      <div className="section-header">
+        <div className="section-icon all">🏆</div>
+        <div className="section-title-block">
+          <h2>Todos los Partidos</h2>
+          <p>{matchesData.length} partidos · 7 instancias · 16 grupos</p>
+        </div>
+      </div>
+
+      <div className="filters-bar">
+        <span className="filter-label">Fase:</span>
+        <button
+          className={`filter-btn${activePhase === 'all' ? ' active' : ''}`}
+          onClick={() => setActivePhase('all')}
+        >
+          Todas
+        </button>
+        {phases.map(phase => (
+          <button
+            key={phase}
+            className={`filter-btn${activePhase === phase ? ' active' : ''}`}
+            onClick={() => setActivePhase(phase)}
+          >
+            {PHASE_META[phase]?.label ?? phase}
+          </button>
+        ))}
+      </div>
+
+      {Object.entries(byPhase).map(([phase, matches]) => (
+        <PhaseSection key={phase} phase={phase} matches={matches} />
+      ))}
+    </section>
+  )
+}
+
+export default function App() {
+  const [view, setView] = useState('today')
+
+  const totalGroups = useMemo(() => {
+    const groups = new Set(
+      matchesData.filter(m => m.fase === 'Fase de grupos').map(m => m.grupo)
+    )
+    return groups.size
+  }, [])
+
+  return (
+    <div className="app">
+      <header className="header">
+        <div className="header-inner">
+          <div className="header-brand">
+            <div className="header-emblem">🏆</div>
+            <div className="header-title">
+              <span className="main">FIFA World Cup</span>
+              <span className="sub">USA · Canada · Mexico 2026</span>
+            </div>
+          </div>
+          <nav className="header-nav">
+            <button
+              className={`nav-btn${view === 'today' ? ' active' : ''}`}
+              onClick={() => setView('today')}
+            >
+              Hoy
+            </button>
+            <button
+              className={`nav-btn${view === 'all' ? ' active' : ''}`}
+              onClick={() => setView('all')}
+            >
+              Fixture
+            </button>
+          </nav>
+        </div>
+      </header>
+
+      <div className="hero">
+        <div className="hero-inner">
+          <div className="hero-badge">
+            <span>🌎</span>
+            <span>11 Jun – 19 Jul 2026</span>
+          </div>
+          <div className="hero-title">
+            <div className="line1">Copa del Mundo</div>
+            <div className="line2">2026</div>
+            <div className="line3">Fixture Completo</div>
+          </div>
+          <p className="hero-desc">
+            Estados Unidos, Canadá y México reciben al mundo. Seguí todos los partidos,
+            fechas y estadios en un solo lugar.
+          </p>
+          <div className="hero-stats">
+            <div className="stat">
+              <span className="stat-num">{matchesData.length}</span>
+              <span className="stat-label">Partidos</span>
+            </div>
+            <div className="stat">
+              <span className="stat-num">48</span>
+              <span className="stat-label">Selecciones</span>
+            </div>
+            <div className="stat">
+              <span className="stat-num">{totalGroups}</span>
+              <span className="stat-label">Grupos</span>
+            </div>
+            <div className="stat">
+              <span className="stat-num">16</span>
+              <span className="stat-label">Estadios</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <main className="main-content">
+        {view === 'today' ? <TodaySection /> : <AllMatchesSection />}
+      </main>
+
+      <footer className="footer">
+        <p>
+          Fixture <span>FIFA World Cup 2026</span> · USA · Canada · Mexico ·
+          Todos los horarios en <span>hora Argentina (UTC-3)</span>
+        </p>
+      </footer>
+    </div>
+  )
+}
