@@ -88,35 +88,6 @@ const ICONS = {
   bracket:  <><path d="M4 4h5v5H4zM4 15h5v5H4z" /><path d="M9 6.5h4v11H9" /><path d="M13 12h3" /><path d="M16 9.5h4v5h-4z" /></>,
 }
 
-/* SVG concentric oval rings — the brand motif (subtle background) */
-function HeroRings() {
-  const rings = [
-    { rx: 520, ry: 240, color: '#B06BFF' },
-    { rx: 460, ry: 210, color: '#4D9FFF' },
-    { rx: 400, ry: 182, color: '#2BD9EA' },
-    { rx: 340, ry: 154, color: '#3DDC68' },
-    { rx: 280, ry: 126, color: '#FFD400' },
-    { rx: 220, ry: 98,  color: '#FF8A4C' },
-    { rx: 160, ry: 70,  color: '#FF4D63' },
-  ]
-  return (
-    <div className="hero-rings" aria-hidden="true">
-      <svg viewBox="0 0 1200 420" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
-        {rings.map((r, i) => (
-          <ellipse
-            key={i}
-            cx="600" cy="210"
-            rx={r.rx} ry={r.ry}
-            fill="none"
-            stroke={r.color}
-            strokeWidth="10"
-          />
-        ))}
-      </svg>
-    </div>
-  )
-}
-
 function MatchCard({ match, phaseClass, isToday = false }) {
   const isGroup = match.fase === 'Fase de grupos'
   const badge = isGroup ? `Grupo ${match.grupo}` : (PHASE_META[match.fase]?.label ?? match.fase)
@@ -547,7 +518,6 @@ export default function App() {
 
       {/* Hero */}
       <div className="hero">
-        <HeroRings />
         <div className="hero-content">
           <div className="hero-badge">
             <span>🌎</span>
