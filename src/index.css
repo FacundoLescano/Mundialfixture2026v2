@@ -1,32 +1,45 @@
-@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap');
 
 :root {
-  /* World Cup 2026 palette */
-  --wc-green:   #2DC84D;
-  --wc-teal:    #00B8CC;
-  --wc-blue:    #0052B4;
-  --wc-purple:  #7B2FBE;
-  --wc-red:     #E8001E;
-  --wc-orange:  #FF5F15;
+  /* World Cup 2026 palette — bright variants tuned for dark surfaces */
+  --wc-green:   #3DDC68;
+  --wc-teal:    #2BD9EA;
+  --wc-blue:    #4D9FFF;
+  --wc-purple:  #B06BFF;
+  --wc-red:     #FF4D63;
+  --wc-orange:  #FF8A4C;
   --wc-yellow:  #FFD400;
 
-  --wc-white:   #FFFFFF;
-  --wc-off:     #F4F5F7;
-  --wc-light:   #EAECEF;
-  --wc-mid:     #9CA3AF;
-  --wc-dark:    #1A1A2E;
-  --wc-ink:     #111827;
+  /* Dark base */
+  --bg:            #0B0C1A;
+  --surface:       rgba(255, 255, 255, 0.04);
+  --surface-2:     rgba(255, 255, 255, 0.07);
+  --surface-solid: #14152B;
+  --border:        rgba(255, 255, 255, 0.09);
+  --border-strong: rgba(255, 255, 255, 0.18);
+  --text:          #F2F3F7;
+  --text-dim:      rgba(232, 234, 243, 0.62);
+  --text-faint:    rgba(232, 234, 243, 0.38);
 
-  color-scheme: light;
+  --font-display: 'Bebas Neue', sans-serif;
+  --font-body:    'Inter', system-ui, sans-serif;
+  --font-mono:    'Space Grotesk', 'Inter', sans-serif;
+
+  color-scheme: dark;
 }
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
 html { scroll-behavior: smooth; }
 
 body {
-  font-family: 'Inter', system-ui, sans-serif;
-  background: var(--wc-off);
-  color: var(--wc-ink);
+  font-family: var(--font-body);
+  background:
+    radial-gradient(1100px 520px at 50% -8%, rgba(77, 159, 255, 0.10), transparent 60%),
+    radial-gradient(900px 460px at 88% 4%, rgba(176, 107, 255, 0.08), transparent 60%),
+    radial-gradient(800px 400px at 8% 12%, rgba(43, 217, 234, 0.05), transparent 60%),
+    var(--bg);
+  background-attachment: fixed;
+  color: var(--text);
   min-height: 100vh;
   -webkit-font-smoothing: antialiased;
 }
@@ -34,10 +47,14 @@ body {
 #root { min-height: 100vh; }
 
 h1, h2, h3 {
-  font-family: 'Bebas Neue', sans-serif;
+  font-family: var(--font-display);
   letter-spacing: 0.04em;
+  font-weight: 400;
 }
 
-::-webkit-scrollbar { width: 6px; height: 6px; }
-::-webkit-scrollbar-track { background: var(--wc-light); }
-::-webkit-scrollbar-thumb { background: var(--wc-blue); border-radius: 3px; }
+::selection { background: rgba(77, 159, 255, 0.35); }
+
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.18); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.3); }

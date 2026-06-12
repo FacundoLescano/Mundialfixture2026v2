@@ -15,14 +15,16 @@ const PHASE_ORDER = [
 ]
 
 const PHASE_META = {
-  'Fase de grupos':    { icon: '⚽', label: 'Fase de Grupos',  cls: 'pc-grupos'  },
-  '16avos de final':  { icon: '🎯', label: '16avos de Final', cls: 'pc-16avos'  },
-  'Octavos de final': { icon: '🔷', label: 'Octavos de Final',cls: 'pc-octavos' },
-  'Cuartos de final': { icon: '💎', label: 'Cuartos de Final', cls: 'pc-cuartos' },
-  'Semifinal':        { icon: '🔥', label: 'Semifinal',        cls: 'pc-semi'    },
-  'Tercer puesto':    { icon: '🥉', label: 'Tercer Puesto',    cls: 'pc-tercero' },
-  'Final':            { icon: '🏆', label: 'Final',            cls: 'pc-final'   },
+  'Fase de grupos':   { label: 'Fase de Grupos',   short: 'Grupos',     cls: 'pc-grupos'  },
+  '16avos de final':  { label: '16avos de Final',  short: '16avos',     cls: 'pc-16avos'  },
+  'Octavos de final': { label: 'Octavos de Final', short: 'Octavos',    cls: 'pc-octavos' },
+  'Cuartos de final': { label: 'Cuartos de Final', short: 'Cuartos',    cls: 'pc-cuartos' },
+  'Semifinal':        { label: 'Semifinal',        short: 'Semifinal',  cls: 'pc-semi'    },
+  'Tercer puesto':    { label: 'Tercer Puesto',    short: '3er Puesto', cls: 'pc-tercero' },
+  'Final':            { label: 'Final',            short: 'Final',      cls: 'pc-final'   },
 }
+
+const KNOCKOUT_PHASES = ['16avos de final', 'Octavos de final', 'Cuartos de final', 'Semifinal', 'Final']
 
 const COUNTRY_FLAGS = {
   'México': '🇲🇽', 'Sudáfrica': '🇿🇦', 'Corea del Sur': '🇰🇷', 'República Checa': '🇨🇿',
@@ -53,16 +55,49 @@ function isPlaceholder(name) {
   return !name || name.startsWith('Ganador') || name.startsWith('Perdedor')
 }
 
-/* SVG concentric oval rings — the brand motif */
+function shortDate(fecha) {
+  return new Date(fecha + 'T12:00:00').toLocaleDateString('es-AR', {
+    weekday: 'short', day: 'numeric', month: 'short',
+  })
+}
+
+function longDate(fecha) {
+  return new Date(fecha + 'T12:00:00').toLocaleDateString('es-AR', {
+    weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
+  })
+}
+
+/* ─── Inline SVG line icons (las banderas siguen siendo emoji) ─── */
+function Icon({ path, size = 13 }) {
+  return (
+    <svg
+      viewBox="0 0 24 24" width={size} height={size}
+      fill="none" stroke="currentColor" strokeWidth="2"
+      strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"
+    >
+      {path}
+    </svg>
+  )
+}
+
+const ICONS = {
+  calendar: <><rect x="3" y="4" width="18" height="17" rx="2" /><path d="M16 2v4M8 2v4M3 9h18" /></>,
+  stadium:  <><path d="M3 21h18" /><path d="M6 21v-8M10 21v-8M14 21v-8M18 21v-8" /><path d="m12 3 8.5 6h-17L12 3Z" /></>,
+  pin:      <><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" /><circle cx="12" cy="10" r="3" /></>,
+  trophy:   <><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" /><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" /><path d="M4 22h16" /><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" /><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" /><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" /></>,
+  bracket:  <><path d="M4 4h5v5H4zM4 15h5v5H4z" /><path d="M9 6.5h4v11H9" /><path d="M13 12h3" /><path d="M16 9.5h4v5h-4z" /></>,
+}
+
+/* SVG concentric oval rings — the brand motif (subtle background) */
 function HeroRings() {
   const rings = [
-    { rx: 520, ry: 240, color: '#7B2FBE' },
-    { rx: 460, ry: 210, color: '#0052B4' },
-    { rx: 400, ry: 182, color: '#00B8CC' },
-    { rx: 340, ry: 154, color: '#2DC84D' },
+    { rx: 520, ry: 240, color: '#B06BFF' },
+    { rx: 460, ry: 210, color: '#4D9FFF' },
+    { rx: 400, ry: 182, color: '#2BD9EA' },
+    { rx: 340, ry: 154, color: '#3DDC68' },
     { rx: 280, ry: 126, color: '#FFD400' },
-    { rx: 220, ry: 98,  color: '#FF5F15' },
-    { rx: 160, ry: 70,  color: '#E8001E' },
+    { rx: 220, ry: 98,  color: '#FF8A4C' },
+    { rx: 160, ry: 70,  color: '#FF4D63' },
   ]
   return (
     <div className="hero-rings" aria-hidden="true">
@@ -74,10 +109,9 @@ function HeroRings() {
             rx={r.rx} ry={r.ry}
             fill="none"
             stroke={r.color}
-            strokeWidth="28"
+            strokeWidth="10"
           />
         ))}
-        <ellipse cx="600" cy="210" rx="100" ry="42" fill="rgba(255,255,255,0.04)" />
       </svg>
     </div>
   )
@@ -85,60 +119,65 @@ function HeroRings() {
 
 function MatchCard({ match, phaseClass, isToday = false }) {
   const isGroup = match.fase === 'Fase de grupos'
-  const badge = isGroup ? match.grupo : (PHASE_META[match.fase]?.label ?? match.fase)
+  const badge = isGroup ? `Grupo ${match.grupo}` : (PHASE_META[match.fase]?.label ?? match.fase)
   const cls = phaseClass ?? PHASE_META[match.fase]?.cls ?? 'pc-octavos'
 
   return (
-    <div className={`match-card ${cls}${isToday ? ' today-card' : ''}`}>
-      <div className="card-accent" />
-      <div className="card-body">
-        <div className="match-card-top">
-          <span className="match-num">Partido #{match.n}</span>
-          <span className="match-group-badge">
-            {isGroup ? `Grupo ${badge}` : badge}
+    <article className={`match-card ${cls}${isToday ? ' today-card' : ''}`}>
+      <div className="mc-top">
+        <span className="mc-badge">{badge}</span>
+        {isToday && <span className="mc-hoy">Hoy</span>}
+        <span className="mc-num">#{String(match.n).padStart(2, '0')}</span>
+      </div>
+
+      <div className="mc-main">
+        <div className="mc-team home">
+          <span className="mc-flag">{getFlag(match.sel1)}</span>
+          <span className={`mc-name${isPlaceholder(match.sel1) ? ' placeholder' : ''}`}>
+            {match.sel1}
           </span>
         </div>
 
-        <div className="match-teams">
-          <div className="team">
-            <span className="team-flag">{getFlag(match.sel1)}</span>
-            <span className={`team-name${isPlaceholder(match.sel1) ? ' placeholder' : ''}`}>
-              {match.sel1}
-            </span>
-          </div>
-
-          <div className="vs-separator">
-            <span className="vs-text">VS</span>
-            <span className="match-time-badge">{match.horario}</span>
-          </div>
-
-          <div className="team">
-            <span className="team-flag">{getFlag(match.sel2)}</span>
-            <span className={`team-name${isPlaceholder(match.sel2) ? ' placeholder' : ''}`}>
-              {match.sel2}
-            </span>
-          </div>
+        <div className="mc-center">
+          <span className="mc-time">{match.horario}</span>
+          <span className="mc-time-unit">hs</span>
         </div>
 
-        <div className="match-card-footer">
-          <div className="match-info-row">
-            <span className="info-icon">📅</span>
-            <span>
-              {match.dia},{' '}
-              {new Date(match.fecha + 'T12:00:00').toLocaleDateString('es-AR', {
-                day: 'numeric', month: 'long', year: 'numeric',
-              })}
-            </span>
-          </div>
-          <div className="match-info-row">
-            <span className="info-icon">🏟️</span>
-            <span>{match.estadio}</span>
-          </div>
-          <div className="match-info-row">
-            <span className="info-icon">📍</span>
-            <span>{match.ciudad}</span>
-          </div>
+        <div className="mc-team away">
+          <span className={`mc-name${isPlaceholder(match.sel2) ? ' placeholder' : ''}`}>
+            {match.sel2}
+          </span>
+          <span className="mc-flag">{getFlag(match.sel2)}</span>
         </div>
+      </div>
+
+      <div className="mc-meta">
+        <span className="mc-meta-item">
+          <Icon path={ICONS.calendar} />
+          {shortDate(match.fecha)}
+        </span>
+        <span className="mc-meta-item">
+          <Icon path={ICONS.stadium} />
+          {match.estadio}
+        </span>
+        <span className="mc-meta-item">
+          <Icon path={ICONS.pin} />
+          {match.ciudad}
+        </span>
+      </div>
+    </article>
+  )
+}
+
+function SectionHeader({ icon, tone, title, subtitle }) {
+  return (
+    <div className="section-header">
+      <div className={`section-icon ${tone}`}>
+        <Icon path={icon} size={20} />
+      </div>
+      <div className="section-title-block">
+        <h2>{title}</h2>
+        <p>{subtitle}</p>
       </div>
     </div>
   )
@@ -147,26 +186,49 @@ function MatchCard({ match, phaseClass, isToday = false }) {
 function TodaySection() {
   const todayMatches = useMemo(() => matchesData.filter(m => m.fecha === TODAY), [])
 
-  const formattedDate = new Date(TODAY + 'T12:00:00').toLocaleDateString('es-AR', {
-    weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
-  })
+  const nextDate = useMemo(() => {
+    if (todayMatches.length) return null
+    const future = matchesData.filter(m => m.fecha > TODAY).map(m => m.fecha).sort()
+    return future[0] ?? null
+  }, [todayMatches])
+
+  const nextMatches = useMemo(
+    () => (nextDate ? matchesData.filter(m => m.fecha === nextDate) : []),
+    [nextDate]
+  )
+
+  const formattedDate = longDate(TODAY)
 
   return (
     <section className="today-section">
-      <div className="section-header">
-        <div className="section-icon today">📅</div>
-        <div className="section-title-block">
-          <h2>Partidos de Hoy</h2>
-          <p>{formattedDate.charAt(0).toUpperCase() + formattedDate.slice(1)}</p>
-        </div>
-      </div>
+      <SectionHeader
+        icon={ICONS.calendar}
+        tone="today"
+        title="Partidos de Hoy"
+        subtitle={formattedDate.charAt(0).toUpperCase() + formattedDate.slice(1)}
+      />
 
       {todayMatches.length === 0 ? (
-        <div className="no-matches-today">
-          <div className="emoji">🗓️</div>
-          <h3>Sin Partidos Hoy</h3>
-          <p>No hay partidos programados para el día de hoy. ¡Volvé pronto!</p>
-        </div>
+        <>
+          <div className="no-matches-today">
+            <h3>Sin Partidos Hoy</h3>
+            <p>No hay partidos programados para el día de hoy.</p>
+          </div>
+
+          {nextDate && (
+            <div className="upcoming-block">
+              <div className="upcoming-header">
+                <span className="upcoming-label">Próxima fecha</span>
+                <span className="upcoming-date">{longDate(nextDate)}</span>
+              </div>
+              <div className="today-grid">
+                {nextMatches.map(m => (
+                  <MatchCard key={m.n} match={m} />
+                ))}
+              </div>
+            </div>
+          )}
+        </>
       ) : (
         <div className="today-grid">
           {todayMatches.map(m => (
@@ -179,7 +241,7 @@ function TodaySection() {
 }
 
 function PhaseSection({ phase, matches }) {
-  const { icon, label, cls } = PHASE_META[phase] ?? { icon: '⚽', label: phase, cls: 'pc-octavos' }
+  const { label, cls } = PHASE_META[phase] ?? { label: phase, cls: 'pc-octavos' }
   const isGroup = phase === 'Fase de grupos'
 
   const byGroup = useMemo(() => {
@@ -197,7 +259,7 @@ function PhaseSection({ phase, matches }) {
   return (
     <div className={`phase-section ${cls}`}>
       <div className="phase-header">
-        <span className="phase-icon">{icon}</span>
+        <span className="phase-marker" />
         <h3 className="phase-title">{label}</h3>
         <span className="phase-count">{matches.length} partidos</span>
       </div>
@@ -248,7 +310,6 @@ function DateSortedView({ activePhase }) {
   if (dates.length === 0) {
     return (
       <div className="no-matches-today">
-        <div className="emoji">🔍</div>
         <h3>Sin Partidos</h3>
         <p>No hay partidos para la fase seleccionada.</p>
       </div>
@@ -260,18 +321,18 @@ function DateSortedView({ activePhase }) {
       {dates.map(date => {
         const matches = byDate[date]
         const d = new Date(date + 'T12:00:00')
-        const dayLabel = d.toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' })
-        const yearLabel = d.getFullYear()
         return (
           <div key={date} className="date-group">
             <div className="date-group-header">
               <div className="date-group-pill">
                 <span className="date-group-day">{matches[0].dia}</span>
                 <span className="date-group-full">
-                  {d.toLocaleDateString('es-AR', { day: 'numeric', month: 'long' })} · {yearLabel}
+                  {d.toLocaleDateString('es-AR', { day: 'numeric', month: 'long' })} · {d.getFullYear()}
                 </span>
               </div>
-              <span className="date-group-count">{matches.length} {matches.length === 1 ? 'partido' : 'partidos'}</span>
+              <span className="date-group-count">
+                {matches.length} {matches.length === 1 ? 'partido' : 'partidos'}
+              </span>
             </div>
             <div className="matches-grid">
               {matches.map(m => (
@@ -308,13 +369,12 @@ function AllMatchesSection() {
 
   return (
     <section>
-      <div className="section-header">
-        <div className="section-icon all">🏆</div>
-        <div className="section-title-block">
-          <h2>Todos los Partidos</h2>
-          <p>{matchesData.length} partidos · 7 instancias · 16 grupos</p>
-        </div>
-      </div>
+      <SectionHeader
+        icon={ICONS.trophy}
+        tone="all"
+        title="Todos los Partidos"
+        subtitle={`${matchesData.length} partidos · 7 instancias · 16 grupos`}
+      />
 
       <div className="filters-bar">
         <span className="filter-label">Fase:</span>
@@ -343,7 +403,7 @@ function AllMatchesSection() {
         >
           <span className="sort-btn-arrows">
             <svg width="11" height="16" viewBox="0 0 11 16" fill="none" aria-hidden="true">
-              <path d="M5.5 1L1 6h9L5.5 1Z" fill={sortByDate ? 'currentColor' : 'currentColor'} opacity={sortByDate ? '1' : '0.4'} />
+              <path d="M5.5 1L1 6h9L5.5 1Z" fill="currentColor" opacity={sortByDate ? '1' : '0.4'} />
               <path d="M5.5 15L10 10H1l4.5 5Z" fill="currentColor" opacity={sortByDate ? '0.4' : '1'} />
             </svg>
           </span>
@@ -357,6 +417,84 @@ function AllMatchesSection() {
             <PhaseSection key={phase} phase={phase} matches={matches} />
           ))
       }
+    </section>
+  )
+}
+
+/* ─── Bracket (Llaves) ─── */
+function BracketCard({ match }) {
+  const cls = PHASE_META[match.fase]?.cls ?? 'pc-octavos'
+  return (
+    <div className={`bk-card ${cls}`}>
+      {[match.sel1, match.sel2].map((t, i) => (
+        <div key={i} className="bk-row">
+          <span className="bk-flag">{getFlag(t)}</span>
+          <span className={`bk-name${isPlaceholder(t) ? ' placeholder' : ''}`}>{t}</span>
+        </div>
+      ))}
+      <div className="bk-foot">
+        <span>#{match.n}</span>
+        <span>{shortDate(match.fecha)}</span>
+        <span>{match.horario} hs</span>
+      </div>
+    </div>
+  )
+}
+
+function BracketSection() {
+  const rounds = useMemo(
+    () =>
+      KNOCKOUT_PHASES
+        .map(phase => ({
+          phase,
+          matches: matchesData
+            .filter(m => m.fase === phase)
+            .sort((a, b) => a.n - b.n),
+        }))
+        .filter(r => r.matches.length),
+    []
+  )
+
+  const thirdPlace = useMemo(
+    () => matchesData.filter(m => m.fase === 'Tercer puesto'),
+    []
+  )
+
+  return (
+    <section>
+      <SectionHeader
+        icon={ICONS.bracket}
+        tone="bracket"
+        title="Cuadro de Eliminatorias"
+        subtitle="De 16avos de final a la Final · Camino al título"
+      />
+
+      <div className="bracket-scroll">
+        <div className="bracket">
+          {rounds.map(({ phase, matches }) => (
+            <div key={phase} className={`bracket-round ${PHASE_META[phase].cls}`}>
+              <div className="bracket-round-title">
+                {PHASE_META[phase].short}
+                <span>{matches.length}</span>
+              </div>
+              <div className="bracket-round-list">
+                {matches.map(m => (
+                  <BracketCard key={m.n} match={m} />
+                ))}
+
+                {phase === 'Final' && thirdPlace.length > 0 && (
+                  <div className="bracket-third">
+                    <div className="bracket-round-title pc-tercero">3er Puesto</div>
+                    {thirdPlace.map(m => (
+                      <BracketCard key={m.n} match={m} />
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
     </section>
   )
 }
@@ -397,12 +535,19 @@ export default function App() {
             >
               Fixture
             </button>
+            <button
+              className={`nav-btn${view === 'bracket' ? ' active' : ''}`}
+              onClick={() => setView('bracket')}
+            >
+              Llaves
+            </button>
           </nav>
         </div>
       </header>
 
       {/* Hero */}
       <div className="hero">
+        <HeroRings />
         <div className="hero-content">
           <div className="hero-badge">
             <span>🌎</span>
@@ -419,19 +564,19 @@ export default function App() {
           </p>
           <div className="hero-stats">
             <div className="stat-pill">
-              <span className="stat-num" style={{ color: '#E8001E' }}>{matchesData.length}</span>
+              <span className="stat-num" style={{ color: 'var(--wc-red)' }}>{matchesData.length}</span>
               <span className="stat-label">Partidos</span>
             </div>
             <div className="stat-pill">
-              <span className="stat-num" style={{ color: '#FFD400' }}>48</span>
+              <span className="stat-num" style={{ color: 'var(--wc-yellow)' }}>48</span>
               <span className="stat-label">Selecciones</span>
             </div>
             <div className="stat-pill">
-              <span className="stat-num" style={{ color: '#2DC84D' }}>{totalGroups}</span>
+              <span className="stat-num" style={{ color: 'var(--wc-green)' }}>{totalGroups}</span>
               <span className="stat-label">Grupos</span>
             </div>
             <div className="stat-pill">
-              <span className="stat-num" style={{ color: '#00B8CC' }}>16</span>
+              <span className="stat-num" style={{ color: 'var(--wc-teal)' }}>16</span>
               <span className="stat-label">Estadios</span>
             </div>
           </div>
@@ -440,7 +585,9 @@ export default function App() {
 
       {/* Content */}
       <main className="main-content">
-        {view === 'today' ? <TodaySection /> : <AllMatchesSection />}
+        {view === 'today' && <TodaySection />}
+        {view === 'all' && <AllMatchesSection />}
+        {view === 'bracket' && <BracketSection />}
       </main>
 
       {/* Footer */}
